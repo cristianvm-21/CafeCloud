@@ -1,0 +1,43 @@
+name: cafecloud
+services:
+  api:
+    image: cafecloud-api:local
+    container_name: cafecloud-api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "127.0.0.1:4001:4000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      WEB_ORIGIN: http://localhost:3001
+      SUPABASE_URL: http://host.docker.internal:55321
+      SUPABASE_PUBLIC_URL: http://127.0.0.1:55321
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Ejecuta scripts/setup-local.ps1}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?Ejecuta scripts/setup-local.ps1}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    image: cafecloud-web:local
+    container_name: cafecloud-web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      CAFE_PUBLIC_API_URL: http://127.0.0.1:4001
+      CAFE_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321
+      CAFE_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Ejecuta scripts/setup-local.ps1}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

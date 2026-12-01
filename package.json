@@ -1,0 +1,28 @@
+{
+  "name": "cafecloud",
+  "private": true,
+  "packageManager": "pnpm@11.2.2",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "demo:users": "pnpm --filter @cafecloud/api demo:users",
+    "verify:identity": "pnpm --filter @cafecloud/api verify:identity",
+    "verify:sales": "pnpm --filter @cafecloud/api verify:sales",
+    "demo:images": "pnpm --filter @cafecloud/api demo:images",
+    "verify:browser": "node --env-file-if-exists=apps/api/.env scripts/verify-browser.mjs",
+    "verify:workflow": "pnpm --filter @cafecloud/api verify:workflow"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.4.6",
+    "eslint": "10.16.0",
+    "globals": "^16.5.0",
+    "playwright": "1.65.1",
+    "typescript-eslint": "8.74.0"
+  }
+}

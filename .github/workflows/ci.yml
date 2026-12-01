@@ -1,0 +1,59 @@
+name: CaféCloud CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Instalar el monorepo
+        run: |
+          corepack enable
+          corepack install --global pnpm@11.2.2
+          pnpm install --frozen-lockfile
+      - name: Lint, tipos y compilación
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm build
+      - name: Preparar el entorno de pruebas
+        run: |
+          if ! command -v psql; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          pnpm exec playwright install --with-deps chromium --only-shell
+          mkdir -p .local
+          pnpm --allow-build=supabase dlx supabase@3.4.0 start > .local/supabase-start.log 2>&1
+          pwsh -NoProfile -File scripts/setup-local.ps1 -Catalog
+      - name: Construir y arrancar las dos imágenes
+        run: docker compose --env-file apps/api/.env up -d --build --wait
+      - name: Pruebas de API y navegador
+        env:
+          API_URL: http://127.0.0.1:4001
+          TEST_WEB_URL: http://localhost:3001
+        run: |
+          pnpm verify:identity
+          pnpm verify:sales
+          pnpm verify:workflow
+          pnpm verify:browser --full
+      - name: Detener CaféCloud
+        if: always()
+        run: |
+          if [ -f apps/api/.env ]; then
+            docker compose --env-file apps/api/.env down
+          fi

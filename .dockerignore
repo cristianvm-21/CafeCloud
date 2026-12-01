@@ -1,0 +1,10 @@
+.git
+.local
+**/node_modules
+**/.env*
+**/.next
+**/dist
+**/*.tsbuildinfo
+supabase
+assets
+*.md

@@ -1,0 +1,28 @@
+{
+  "name": "@cafecloud/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "demo:users": "node --env-file-if-exists=.env scripts/demo-users.ts",
+    "verify:identity": "node --env-file-if-exists=.env scripts/verify-identity.ts",
+    "verify:sales": "node --env-file-if-exists=.env scripts/verify-sales.ts",
+    "demo:images": "node --env-file-if-exists=.env scripts/demo-images.ts",
+    "verify:workflow": "node --env-file-if-exists=.env scripts/verify-workflow.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.4",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2",
+    "@types/express": "^5",
+    "@types/node": "^24",
+    "typescript": "^5.9.3"
+  }
+}
